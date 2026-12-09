@@ -44,7 +44,7 @@ const mapping = [
   { key: 'dotations', label: 'Dotations aux amortissements et dépréciations', color: '#EAB308' },
   // Nouvelle séparation des cotisations
   { key: 'cotisations_obligatoires', labels: ['Cotisations sociales TNS', 'CSG déductible', 'Cotisations'], display: 'Cotisations obligatoires', color: '#EF4444' },
-  { key: 'cotisations_facultatives', label: 'Cotisations facultatives TNS', display: 'Cotisations facultatives', color: '#EF4444' },
+  { key: 'cotisations_facultatives', label: 'Cotisations facultatives TNS', display: 'Cotisations facultatives', color: '#FFD600' },
   { key: 'impots_taxes', label: 'Impôts, taxes et versements assimilés', color: '#6366F1' },
   { key: 'autres_charges', label: 'Autres charges', color: '#F97316' },
   { key: 'remu_tns', label: 'Rémunération TNS', color: '#3B82F6' },
