@@ -7,13 +7,41 @@ const credential = ref('')
 const authError = ref('')
 const canUseGoogle = ref(false)
 
+function persistAuthState(){
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ user: user.value, credential: credential.value }))
+  } catch {}
+}
+
+function clearAuthState(){
+  try {
+    localStorage.removeItem(storageKey)
+  } catch {}
+}
+
+function getClaims(){
+  if (!credential.value) return null
+  return decodeJwt(credential.value)
+}
+
+function enrichUser(data){
+  if (!data) return null
+  const claims = getClaims()
+  if (!claims) return data
+  const merged = { ...data }
+  if (claims.picture && !merged.picture) merged.picture = claims.picture
+  if (claims.name && !merged.name) merged.name = claims.name
+  if (claims.email && !merged.email) merged.email = claims.email
+  return merged
+}
+
 // Load from storage
 try {
   const raw = localStorage.getItem(storageKey)
   if (raw) {
     const obj = JSON.parse(raw)
-    user.value = obj.user || null
     credential.value = obj.credential || ''
+    user.value = enrichUser(obj.user || null)
   }
 } catch {}
 
@@ -60,14 +88,14 @@ export async function initGoogle({ onSuccess } = {}){
           throw new Error(err?.error || 'Authentification refusée')
         }
         const data = await r.json()
-        user.value = data.user || null
-        try{ localStorage.setItem(storageKey, JSON.stringify({ user: user.value, credential: credential.value })) } catch {}
+        user.value = enrichUser(data.user || null)
+        persistAuthState()
         if (onSuccess) onSuccess(user.value)
       } catch (e) {
         credential.value = ''
         user.value = null
         authError.value = e?.message || "Ce compte n'est pas autorisé à accéder au dashboard."
-        try { localStorage.removeItem(storageKey) } catch {}
+        clearAuthState()
       }
     },
   })
@@ -80,8 +108,8 @@ export async function fetchMe(){
     if (!r.ok) return null
     const data = await r.json().catch(() => null)
     if (data?.user) {
-      user.value = data.user
-      try { localStorage.setItem(storageKey, JSON.stringify({ user: user.value, credential: credential.value })) } catch {}
+      user.value = enrichUser(data.user)
+      persistAuthState()
       return user.value
     }
   } catch {}
@@ -126,7 +154,7 @@ export async function tryInteractiveLogin(){
 export function signOut(){
   credential.value = ''
   user.value = null
-  try { localStorage.removeItem(storageKey) } catch {}
+  clearAuthState()
   // fire-and-forget backend logout to clear session
   try { fetch(`${backendUrl}/auth/logout`, { method:'POST', credentials:'include' }) } catch {}
 }
